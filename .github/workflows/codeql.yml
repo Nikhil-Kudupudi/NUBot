@@ -12,12 +12,11 @@
 name: "CodeQL Advanced"
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-  schedule:
-    - cron: '23 4 * * 2'
+  # Manual only. Every trigger here used to fire on a push to main, so a
+  # README or .env change redeployed Cloud Run. Run it deliberately:
+  #   gh workflow run "<name>"
+  # or the Run workflow button on the Actions tab.
+  workflow_dispatch:
 
 jobs:
   analyze:

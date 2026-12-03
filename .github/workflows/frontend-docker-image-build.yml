@@ -1,11 +1,11 @@
 name: "build_frontend_image"
 
 on:
-  push:
-    branches:
-      - "**"
-    paths:
-      - 'services/frontend/**'
+  # Manual only. Every trigger here used to fire on a push to main, so a
+  # README or .env change redeployed Cloud Run. Run it deliberately:
+  #   gh workflow run "<name>"
+  # or the Run workflow button on the Actions tab.
+  workflow_dispatch:
 
 jobs:
   frontend_build:

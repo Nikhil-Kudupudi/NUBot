@@ -1,21 +1,20 @@
 name: RAG evals
 
-# Retrieval quality as a build gate. The eval needs no API key and no GCS
-# access -- it reads the FAISS index committed under prefectWorkflows/ and
-# never imports the serving module -- so it runs on every PR for free.
+# Retrieval quality gate. Needs no API key and no GCS access -- it reads the
+# FAISS index committed under prefectWorkflows/ and never imports the serving
+# module -- so it is free and safe to run on a PR. It is manual only along with
+# everything else here; re-enable the pull_request trigger if you want it
+# automatic, since unlike the others it deploys nothing:
+#
+#   on:
+#     pull_request:
+#       paths: ["evals/**", "services/backend/src/dataflow/**"]
+#     workflow_dispatch:
 on:
-  pull_request:
-    paths:
-      - "evals/**"
-      - "services/backend/src/dataflow/**"
-      - "prefectWorkflows/dataflow/**"
-      - ".github/workflows/rag-evals.yml"
-  push:
-    branches: [main]
-    paths:
-      - "evals/**"
-      - "services/backend/src/dataflow/**"
-      - "prefectWorkflows/dataflow/**"
+  # Manual only. Every trigger here used to fire on a push to main, so a
+  # README or .env change redeployed Cloud Run. Run it deliberately:
+  #   gh workflow run "<name>"
+  # or the Run workflow button on the Actions tab.
   workflow_dispatch:
 
 permissions:

@@ -1,8 +1,11 @@
 name: Deploy Prefect Flow to Cloud Run
 
 on:
-  push:
-    branches: ["**"] # Trigger on push to main (adjust as needed)
+  # Manual only. Every trigger here used to fire on a push to main, so a
+  # README or .env change redeployed Cloud Run. Run it deliberately:
+  #   gh workflow run "<name>"
+  # or the Run workflow button on the Actions tab.
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:

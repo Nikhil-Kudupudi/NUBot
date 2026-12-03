@@ -1,11 +1,12 @@
 name: "build_reactfrontned_image"
 
 on:
-  push:
-    branches:
-      - "**"
-    # paths:
-    #   - "services/frontend1/**"
+  # Manual only. Every trigger here used to fire on a push to main, so a
+  # README or .env change redeployed Cloud Run. Run it deliberately:
+  #   gh workflow run "<name>"
+  # or the Run workflow button on the Actions tab.
+  workflow_dispatch:
+
 jobs:
   backend_build:
     runs-on: ubuntu-latest
