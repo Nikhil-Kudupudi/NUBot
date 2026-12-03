@@ -1,0 +1,69 @@
+name: RAG evals
+
+# Retrieval quality as a build gate. The eval needs no API key and no GCS
+# access -- it reads the FAISS index committed under prefectWorkflows/ and
+# never imports the serving module -- so it runs on every PR for free.
+on:
+  pull_request:
+    paths:
+      - "evals/**"
+      - "services/backend/src/dataflow/**"
+      - "prefectWorkflows/dataflow/**"
+      - ".github/workflows/rag-evals.yml"
+  push:
+    branches: [main]
+    paths:
+      - "evals/**"
+      - "services/backend/src/dataflow/**"
+      - "prefectWorkflows/dataflow/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: harness unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The metric and corpus tests are pure functions -- no model, no index.
+      - run: pip install pytest pyyaml langchain-core langchain-community
+      - run: python -m pytest evals/tests -q
+
+  retrieval:
+    name: retrieval quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install pytest pyyaml numpy rank-bm25 sentence-transformers langchain-core langchain-community
+
+      # Fails if a golden question points at a page that is no longer in the
+      # index -- which is how a re-scrape silently invalidates the eval.
+      - name: Validate the golden set
+        run: python -m evals.harness.run --validate
+
+      # The gate is on the variant that reflects what the pipeline actually
+      # runs, so a change that helps an experimental retriever but hurts the
+      # deployed one still fails.
+      - name: Retrieval regression gate
+        run: python -m evals.harness.run --k 10 --variants dense --min-hit 0.80
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-eval-results
+          path: evals/results/latest.json
+          if-no-files-found: warn
+          retention-days: 30

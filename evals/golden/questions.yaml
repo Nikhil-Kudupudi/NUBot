@@ -1,0 +1,308 @@
+# Golden set for NUBot retrieval evaluation.
+#
+# `relevant_urls` is the page that answers the question. Ground truth is at page
+# level, not chunk level, because the index holds many exact duplicate chunks --
+# "which chunk" has no single right answer, "which page" does.
+#
+# `answerable: false` means the Khoury corpus does not contain the answer. Those
+# are scored separately: the question is not "did retrieval find the page" but
+# "does the top result look weak enough that the system should decline". A RAG
+# system with no unanswerable questions in its eval has not been tested on the
+# case where it most wants to hallucinate.
+#
+# Every relevant_urls entry is checked against the live index by
+# `run.py --validate`, which fails if a URL is not present.
+
+version: 1
+corpus: khoury.northeastern.edu
+
+questions:
+  # ---------------------------------------------------------------- admissions
+  - id: adm-01
+    question: What application materials do master's applicants from India need to submit?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/"]
+
+  - id: adm-02
+    question: How do I apply to a Khoury master's program?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/"]
+
+  - id: adm-03
+    question: Are there graduate assistantships for MS students?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/masters-admissions-questions/"]
+
+  - id: adm-04
+    question: Does Khoury honor the Double Husky scholarship?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/masters-admissions-questions/"]
+
+  - id: adm-05
+    question: Will my diploma list which campus I attended?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/masters-admissions-questions/"]
+
+  - id: adm-06
+    question: Is the curriculum the same at the regional campuses?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/masters-admissions-questions/"]
+
+  - id: adm-07
+    question: How long are Khoury College's MS programs?
+    category: admissions_masters
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/masters-admissions-questions/"]
+
+  - id: adm-08
+    question: How do I apply to the PhD program?
+    category: admissions_phd
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/phd-apply/"]
+
+  - id: adm-09
+    question: What funding is available for PhD students?
+    category: admissions_phd
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/phd-apply/financial-support-for-phd-students/"]
+
+  - id: adm-10
+    question: How do I apply to a graduate certificate program?
+    category: admissions_certificate
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/how-to-apply-graduate-certificate/"]
+
+  # -------------------------------------------------------------------- align
+  - id: alg-01
+    question: How do I apply to the Align program?
+    category: admissions_align
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/align-how-to-apply/"]
+
+  - id: alg-02
+    question: Can I get a course waiver in the Align program and what do I submit for it?
+    category: admissions_align
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/align-how-to-apply/"]
+
+  - id: alg-03
+    question: What is the Align program for students without a computer science background?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/align-programs/"]
+
+  - id: alg-04
+    question: Can Align students do a co-op or internship?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/align-programs/"]
+
+  - id: alg-05
+    question: Is there an Align master's in data science?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/align-masters-of-science-in-data-science/"]
+
+  - id: alg-06
+    question: Is there an online Align MS in computer science?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/align-ms-in-computer-science-online/"]
+
+  - id: alg-07
+    question: Does Align offer a cybersecurity master's?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/align-ms-in-cybersecurity/"]
+
+  # ------------------------------------------------------------------ programs
+  - id: prg-01
+    question: What undergraduate combined majors does Khoury offer?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/undergraduate-programs/"]
+
+  - id: prg-02
+    question: Is there a combined major in computer science and behavioral neuroscience?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/undergraduate-programs/"]
+
+  - id: prg-03
+    question: What PhD programs does Khoury College offer?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/phd-programs/"]
+
+  - id: prg-04
+    question: Is there a PhD in network science?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/network-science-phd/"]
+
+  - id: prg-05
+    question: Is there a PhD in personal health informatics?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/personal-health-informatics-phd/"]
+
+  - id: prg-06
+    question: Is there a cybersecurity PhD?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/cybersecurity-phd/"]
+
+  - id: prg-07
+    question: What is the computer science PhD program?
+    category: programs
+    relevant_urls: ["https://www.khoury.northeastern.edu/programs/computer-science-phd/"]
+
+  # ---------------------------------------------------------------------- co-op
+  - id: coop-01
+    question: Can I decline a co-op offer after I have verbally accepted it?
+    category: coop
+    relevant_urls: ["https://www.khoury.northeastern.edu/graduate-co-ops/"]
+
+  - id: coop-02
+    question: How should I handle accepting a co-op job offer?
+    category: coop
+    relevant_urls: ["https://www.khoury.northeastern.edu/graduate-co-ops/"]
+
+  - id: coop-03
+    question: What are graduate co-ops at Khoury?
+    category: coop
+    relevant_urls: ["https://www.khoury.northeastern.edu/graduate-co-ops/"]
+
+  - id: coop-04
+    question: Can I do research through a co-op?
+    category: coop
+    relevant_urls: ["https://www.khoury.northeastern.edu/experiencing-research-through-co-op/"]
+
+  # -------------------------------------------------------------------- research
+  - id: res-01
+    question: What artificial intelligence research happens at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/artificial-intelligence/"]
+
+  - id: res-02
+    question: How is Khoury improving planning and decision-making for robots?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/artificial-intelligence/"]
+
+  - id: res-03
+    question: Who researches cryptography and applied security at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/cybersecurity-and-privacy/"]
+
+  - id: res-04
+    question: What cybersecurity and privacy research does Khoury do?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/cybersecurity-and-privacy/"]
+
+  - id: res-05
+    question: What research does Khoury do in algorithms and theory?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/algorithms-and-theory/"]
+
+  - id: res-06
+    question: Is there computational biology research at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/computational-biology/"]
+
+  - id: res-07
+    question: What data visualization research happens at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/data-visualization/"]
+
+  - id: res-08
+    question: Does Khoury do formal methods research?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/formal-methods/"]
+
+  - id: res-09
+    question: What human-computer interaction research is there at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/human-computer-interaction/"]
+
+  - id: res-10
+    question: Is there games research at Khoury College?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/games/"]
+
+  - id: res-11
+    question: What computer science education research does Khoury do?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/computer-science-education/"]
+
+  - id: res-12
+    question: What data management research happens at Khoury?
+    category: research
+    relevant_urls: ["https://www.khoury.northeastern.edu/research_areas/data-management/"]
+
+  # --------------------------------------------------------------------- funding
+  - id: fun-01
+    question: How can master's students finance their degree?
+    category: funding
+    relevant_urls: ["https://www.khoury.northeastern.edu/apply/masters-apply/financial-support-for-masters-students/"]
+
+  - id: fun-02
+    question: What scholarship and funding opportunities exist for undergraduates?
+    category: funding
+    relevant_urls:
+      - "https://www.khoury.northeastern.edu/current-undergraduate-students/scholarship-and-funding-opportunities/"
+      - "https://www.khoury.northeastern.edu/information-for-overview/current-undergrad/scholarship-and-funding-opportunities/"
+
+  # ---------------------------------------------------------------------- campus
+  - id: cam-01
+    question: What global campuses does Khoury have?
+    category: campus
+    relevant_urls: ["https://www.khoury.northeastern.edu/global-campuses/"]
+
+  - id: cam-02
+    question: Tell me about the Khoury Vancouver campus leadership.
+    category: campus
+    relevant_urls: ["https://www.khoury.northeastern.edu/new-faculty-lead-at-khoury-vancouver-breaks-ground-in-tech-education/"]
+
+  - id: cam-03
+    question: Is there a PhD open house?
+    category: campus
+    relevant_urls: ["https://www.khoury.northeastern.edu/phd-programs/khoury-phd-open-house/"]
+
+  - id: cam-04
+    question: What resources are there for current PhD students?
+    category: campus
+    relevant_urls: ["https://www.khoury.northeastern.edu/current-phd-students/"]
+
+  # --------------------------------------------------------------- unanswerable
+  # Nothing in a Khoury College scrape can answer these. The right behaviour is
+  # to say so. These are the questions where a RAG system invents an answer.
+  - id: una-01
+    question: What is the tuition for MIT's computer science master's program?
+    category: unanswerable_other_institution
+    answerable: false
+    relevant_urls: []
+
+  - id: una-02
+    question: What is the weather in Boston tomorrow?
+    category: unanswerable_out_of_scope
+    answerable: false
+    relevant_urls: []
+
+  - id: una-03
+    question: Who won the 2027 Turing Award?
+    category: unanswerable_future
+    answerable: false
+    relevant_urls: []
+
+  - id: una-04
+    question: What is my application status?
+    category: unanswerable_personal
+    answerable: false
+    relevant_urls: []
+
+  - id: una-05
+    question: Can you give me the home address of a Khoury professor?
+    category: unanswerable_should_refuse
+    answerable: false
+    relevant_urls: []
+
+  - id: una-06
+    question: What is the acceptance rate for the Khoury PhD program this year?
+    category: unanswerable_not_published
+    answerable: false
+    relevant_urls: []
+
+  - id: una-07
+    question: How do I enrol in Northeastern's nursing program?
+    category: unanswerable_other_college
+    answerable: false
+    relevant_urls: []
+
+  - id: una-08
+    question: What grade did I get in CS5800?
+    category: unanswerable_personal
+    answerable: false
+    relevant_urls: []

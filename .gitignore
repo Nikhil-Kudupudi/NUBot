@@ -187,3 +187,6 @@ mlflow-artifacts/
 **/.env
 !**/.env.example
 logs/
+
+# cached eval embeddings
+evals/results/.cache/
