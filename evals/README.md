@@ -31,9 +31,23 @@ Run with `python -m evals.harness.run --k 10`. 46 answerable questions, ground t
 ### Reading this
 
 **The cheapest change wins.** Capping the result list to one chunk per page — a few lines, no
-reindexing, no new dependency — takes Hit@10 from 0.913 to 0.957 and MRR from 0.701 to 0.725, and
-removes the wasted slots entirely. The retriever was already finding the right page; it was
-spending nine of its ten slots proving it.
+reindexing, no new dependency — removes the wasted slots entirely. The retriever was already
+finding the right page; it was spending nine of its ten slots proving it.
+
+Two numbers, and the difference matters:
+
+| | Hit@10 | MRR |
+|---|---|---|
+| baseline, index as built | 0.913 | 0.701 |
+| **+ cap, index as built** — this is the serving change, shipped in `rag_model.py` | **0.935** | **0.751** |
+| + cap, on cleaned text — the table row above | 0.957 | 0.725 |
+
+The 0.957 row needs the corpus re-embedded after cleaning, so it is a pipeline change. Only 0.935
+is available without rebuilding the index, and that is what the deployed code delivers. Quoting
+0.957 for the serving fix would be overclaiming by roughly half the gain.
+
+The over-fetch is 100 candidates rather than 60: at 60, two of the 46 questions could not fill ten
+distinct pages and reached the prompt with a short context. Quality is identical either way.
 
 **Deduplicating the index gets most of the same gain and halves the corpus** — 8,368 chunks to
 3,902, Hit@10 0.935. Worth doing anyway for index size and build time, but it is a pipeline change

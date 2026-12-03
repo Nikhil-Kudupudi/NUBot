@@ -116,20 +116,74 @@ for blob in bucket.list_blobs(prefix=FAISS_INDEX_FOLDER):
 
 # Load FAISS index from directory
 vector_store = FAISS.load_local(FAISS_INDEX_FOLDER, embeddings, allow_dangerous_deserialization=True)
+# How many documents reach the prompt, and how many to ask the index for
+# before thinning them. The over-fetch exists because most of what comes back
+# is duplicates -- see CONTEXT_DOCS below.
+CONTEXT_DOCS = 10
+# 100, not 60: with 60 candidates two of the 46 golden questions could not fill
+# ten distinct pages and reached the prompt with a short context. The quality
+# numbers are identical either way; this only avoids under-filling.
+CANDIDATE_DOCS = 100
+MAX_CHUNKS_PER_PAGE = 1
+
+
+def _one_chunk_per_page(docs, limit=CONTEXT_DOCS, per_page=MAX_CHUNKS_PER_PAGE):
+    """Keep the best `per_page` chunks from each source page, in rank order.
+
+    53% of the index is exact duplicate text -- 8,368 chunks hold 3,923
+    distinct passages, and one navigation block appears on 80 pages. Asking for
+    the top 10 therefore spent most of its slots re-returning the same page.
+
+    Measured over the 46-question golden set in evals/ against this index as
+    it is actually built -- no re-embedding, no text cleanup:
+
+        similarity_search(k=10)      Hit@10 0.913   MRR 0.701   58% of slots duplicated
+        + one chunk per page         Hit@10 0.935   MRR 0.751    0% duplicated
+
+    Cleaning the scraped text as well reaches Hit@10 0.957, but that needs the
+    index rebuilt and re-embedded, so it is a pipeline change rather than this
+    one. See evals/README.md for the full comparison, including two variants
+    that made things worse.
+
+    Thinning after retrieval rather than deduplicating the index keeps this a
+    serving change: no re-embedding, no pipeline run, and it stays correct if
+    the index is rebuilt with duplicates still in it.
+    """
+    seen = {}
+    kept = []
+    for doc in docs:
+        page = doc.metadata.get("url", "")
+        if seen.get(page, 0) < per_page:
+            seen[page] = seen.get(page, 0) + 1
+            kept.append(doc)
+        if len(kept) == limit:
+            break
+    return kept
+
+
 # Define application steps
 def retrieve(state: State):
     with mlflow.start_run(nested=True, run_name="retrieval"):
         start_time = time.time()
-        retrieved_docs = vector_store.similarity_search(state["question"],k=10)
+        candidates = vector_store.similarity_search(state["question"], k=CANDIDATE_DOCS)
+        retrieved_docs = _one_chunk_per_page(candidates)
         retrieval_time = time.time() - start_time
-    
-        # Extract only metadata
-        doc_metadata = [{"doc_id": doc.metadata.get("id", i), "source": doc.metadata.get("source", "unknown")}
-                        for i, doc in enumerate(retrieved_docs)]
-        
-        # Log metadata instead of full documents
+
+        # chunk_data.py sets `url` and `title` on every document and nothing
+        # sets `id` or `source`, so the previous version logged
+        # {"doc_id": <position>, "source": "unknown"} for every result --
+        # the retrieval logs recorded nothing identifying at all.
+        doc_metadata = [
+            {"url": doc.metadata.get("url", ""), "title": doc.metadata.get("title", "")}
+            for doc in retrieved_docs
+        ]
+
         mlflow.log_metric("retrieval_time", retrieval_time)
         mlflow.log_param("retrieved_docs_count", len(retrieved_docs))
+        mlflow.log_param("candidate_docs_count", len(candidates))
+        # How many slots the thinning reclaimed on this query.
+        mlflow.log_metric("duplicates_dropped", len(candidates) - len(retrieved_docs))
+        mlflow.log_metric("distinct_pages", len({d.metadata.get("url", "") for d in retrieved_docs}))
         mlflow.log_dict(doc_metadata, "retrieved_docs.json")
 
     return {"context": retrieved_docs}
