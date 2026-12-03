@@ -181,3 +181,9 @@ mlflow-artifacts/
 
 *.json
 !package.json
+
+# secrets
+.env
+**/.env
+!**/.env.example
+logs/
